@@ -1,0 +1,225 @@
+{
+  "info": {
+    "name": "ShopFlow API",
+    "description": "Collection Postman complète pour l'API ShopFlow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": { "exec": [""], "type": "text/javascript" }
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register - Client",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"prenom\": \"Test\",\n  \"nom\": \"User\",\n  \"email\": \"test@test.com\",\n  \"motDePasse\": \"Test1234!\",\n  \"isSeller\": false\n}" }
+          }
+        },
+        {
+          "name": "Register - Vendeur",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"prenom\": \"Vendeur\",\n  \"nom\": \"Test\",\n  \"email\": \"vendeur@test.com\",\n  \"motDePasse\": \"Test1234!\",\n  \"isSeller\": true,\n  \"nomBoutique\": \"Ma Boutique Test\",\n  \"descriptionBoutique\": \"Description de ma boutique\"\n}" }
+          }
+        },
+        {
+          "name": "Login - Admin",
+          "event": [{ "listen": "test", "script": { "exec": ["const r = pm.response.json();\nif(r.data) {\n  pm.collectionVariables.set('accessToken', r.data.accessToken);\n  pm.collectionVariables.set('refreshToken', r.data.refreshToken);\n}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@shopflow.com\",\n  \"motDePasse\": \"Admin1234!\"\n}" }
+          }
+        },
+        {
+          "name": "Login - Client",
+          "event": [{ "listen": "test", "script": { "exec": ["const r = pm.response.json();\nif(r.data) {\n  pm.collectionVariables.set('accessToken', r.data.accessToken);\n  pm.collectionVariables.set('refreshToken', r.data.refreshToken);\n}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"client@shopflow.com\",\n  \"motDePasse\": \"Client1234!\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/logout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produits",
+      "item": [
+        { "name": "Liste produits", "request": { "method": "GET", "url": "{{baseUrl}}/api/products?page=0&size=12" } },
+        { "name": "Liste avec filtres", "request": { "method": "GET", "url": "{{baseUrl}}/api/products?categoryId=1&prixMin=100&prixMax=5000&sort=prix_asc&page=0&size=10" } },
+        { "name": "Détail produit", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/1" } },
+        { "name": "Recherche produit", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/search?q=iPhone" } },
+        { "name": "Top ventes", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/top-selling" } },
+        {
+          "name": "Créer produit (SELLER)",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/products",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Nouveau Produit Test\",\n  \"description\": \"Description du produit\",\n  \"prix\": 299.99,\n  \"prixPromo\": 249.99,\n  \"stock\": 20,\n  \"categoryIds\": [1],\n  \"images\": [\"https://via.placeholder.com/600x400?text=Produit\"]\n}" }
+          }
+        },
+        {
+          "name": "Modifier produit",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/api/products/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"stock\": 50,\n  \"prixPromo\": 2999.00\n}" }
+          }
+        },
+        { "name": "Désactiver produit", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/products/1", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Catégories",
+      "item": [
+        { "name": "Arbre catégories", "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" } },
+        {
+          "name": "Créer catégorie (ADMIN)",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/categories",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Sports & Loisirs\",\n  \"description\": \"Équipements sportifs\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Panier",
+      "item": [
+        { "name": "Voir panier", "request": { "method": "GET", "url": "{{baseUrl}}/api/cart", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        {
+          "name": "Ajouter article",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/cart/items",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": 7,\n  \"quantite\": 1\n}" }
+          }
+        },
+        {
+          "name": "Modifier quantité",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/api/cart/items/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"quantite\": 3\n}" }
+          }
+        },
+        { "name": "Retirer article", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cart/items/1", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        {
+          "name": "Appliquer coupon",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/cart/coupon",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"BIENVENUE10\"\n}" }
+          }
+        },
+        { "name": "Retirer coupon", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cart/coupon", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Commandes",
+      "item": [
+        {
+          "name": "Passer commande",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/orders",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"addressId\": 1\n}" }
+          }
+        },
+        { "name": "Mes commandes", "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/my", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Détail commande", "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/1", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        {
+          "name": "Changer statut (SELLER/ADMIN)",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/api/orders/1/status",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"statut\": \"PAID\"\n}" }
+          }
+        },
+        { "name": "Annuler commande", "request": { "method": "PUT", "url": "{{baseUrl}}/api/orders/1/cancel", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Toutes commandes (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/api/orders?page=0&size=20", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Avis",
+      "item": [
+        {
+          "name": "Poster un avis",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/reviews",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": 1,\n  \"note\": 5,\n  \"commentaire\": \"Excellent produit, très satisfait !\"\n}" }
+          }
+        },
+        { "name": "Avis d'un produit", "request": { "method": "GET", "url": "{{baseUrl}}/api/reviews/product/1" } },
+        { "name": "Approuver avis (ADMIN)", "request": { "method": "PUT", "url": "{{baseUrl}}/api/reviews/1/approve", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Coupons",
+      "item": [
+        { "name": "Valider coupon", "request": { "method": "GET", "url": "{{baseUrl}}/api/coupons/validate/BIENVENUE10" } },
+        { "name": "Liste coupons (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/api/coupons", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        {
+          "name": "Créer coupon (ADMIN)",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/coupons",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"PROMO20\",\n  \"type\": \"PERCENT\",\n  \"valeur\": 20,\n  \"usagesMax\": 100\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        { "name": "Dashboard Admin", "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard/admin", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Dashboard Vendeur", "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard/seller", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Utilisateurs",
+      "item": [
+        { "name": "Mon profil", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/me", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Mes adresses", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/me/addresses", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        {
+          "name": "Ajouter adresse",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/users/me/addresses",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rue\": \"45 Avenue Habib Bourguiba\",\n  \"ville\": \"Sfax\",\n  \"codePostal\": \"3000\",\n  \"pays\": \"Tunisie\",\n  \"principal\": true\n}" }
+          }
+        },
+        { "name": "Liste utilisateurs (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users?page=0&size=20", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    }
+  ]
+}

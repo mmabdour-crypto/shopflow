@@ -1,0 +1,30 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/hooks/useAuthStore';
+import ProductEditor from '@/components/product/ProductEditor';
+
+export default function NewProductPage() {
+  const { user, isAuthenticated, initFromCookies } = useAuthStore();
+  const router = useRouter();
+
+  useEffect(() => {
+    initFromCookies();
+  }, [initFromCookies]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/auth/login');
+      return;
+    }
+
+    if (user && user.role !== 'SELLER' && user.role !== 'ADMIN') {
+      router.push('/');
+    }
+  }, [isAuthenticated, router, user]);
+
+  if (!isAuthenticated || (user && user.role !== 'SELLER' && user.role !== 'ADMIN')) return null;
+
+  return <ProductEditor />;
+}
